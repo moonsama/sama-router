@@ -1,0 +1,339 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "⭐ Dev: Start Everything (watch)",
+      "type": "shell",
+      "runOptions": {
+        "instanceLimit": 1
+      },
+      "dependsOn": [
+        "🛠️ Dev: API (watch)",
+        "🌐 Dev: UI (watch)"
+      ],
+      "dependsOrder": "parallel",
+      "command": "echo",
+      "args": [
+        "Started API and UI in watch mode"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "⏳ DevContainer: Wait for Postgres",
+      "hide": true,
+      "type": "shell",
+      "runOptions": {
+        "instanceLimit": 1
+      },
+      "command": "bash",
+      "args": [
+        "-lc",
+        "set -e; APP_ENV_FILE=\"packages/api/.env\"; if [ -n \"$DATABASE_URL\" ]; then DBURL=\"$DATABASE_URL\"; elif [ -f \"$APP_ENV_FILE\" ]; then DBURL=$(grep -E '^DATABASE_URL=' \"$APP_ENV_FILE\" | tail -n1 | cut -d= -f2-); fi; if [ -z \"$DBURL\" ]; then echo \"DATABASE_URL is required (env or packages/api/.env).\" >&2; exit 1; fi; HOST=$(node -e \"const u=new URL(process.argv[1]); console.log(u.hostname);\" \"$DBURL\"); PORT=$(node -e \"const u=new URL(process.argv[1]); console.log(u.port || '5432');\" \"$DBURL\"); USER=\"${PGUSER:-postgres}\"; echo \"Waiting for Postgres at ${HOST}:${PORT}...\"; command -v pg_isready >/dev/null 2>&1 || { echo \"pg_isready is required. Rebuild the dev container to install the PostgreSQL feature.\" >&2; exit 1; }; until pg_isready -h \"$HOST\" -p \"$PORT\" -U \"$USER\" >/dev/null 2>&1; do sleep 1; done; echo \"Postgres is ready.\""
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "🛠️ Dev: API (watch)",
+      "type": "shell",
+      "runOptions": {
+        "instanceLimit": 1
+      },
+      "dependsOn": [
+        "⏳ DevContainer: Wait for Postgres"
+      ],
+      "dependsOrder": "sequence",
+      "command": "yarn",
+      "args": [
+        "workspace",
+        "api",
+        "start:dev"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": {
+        "owner": "custom",
+        "fileLocation": [
+          "absolute"
+        ],
+        "pattern": {
+          "regexp": ".*"
+        },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "Starting compilation in watch mode...",
+          "endsPattern": "Nest application successfully started"
+        }
+      },
+      "isBackground": true
+    },
+    {
+      "label": "🌐 Dev: UI (watch)",
+      "type": "shell",
+      "runOptions": {
+        "instanceLimit": 1
+      },
+      "dependsOn": [
+        "🛠️ Dev: API (watch)"
+      ],
+      "dependsOrder": "sequence",
+      "command": "yarn",
+      "args": [
+        "workspace",
+        "ui",
+        "dev"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [
+        {
+          "owner": "vite",
+          "pattern": [
+            {
+              "regexp": "^\\s*(.*?):(\\d+):(\\d+):\\s+(error|warning):\\s+(.*)$",
+              "file": 1,
+              "line": 2,
+              "column": 3,
+              "severity": 4,
+              "message": 5
+            }
+          ],
+          "background": {
+            "activeOnStart": true,
+            "beginsPattern": "(VITE\\s+v|server restarted|hmr update)",
+            "endsPattern": "(ready in \\d+|page reload|hmr update complete)"
+          }
+        }
+      ],
+      "isBackground": true
+    },
+    {
+      "label": "🏗️ Build: Everything",
+      "type": "shell",
+      "runOptions": {
+        "instanceLimit": 1
+      },
+      "dependsOn": [
+        "🧩 Build: API",
+        "🎨 Build: UI"
+      ],
+      "dependsOrder": "sequence",
+      "command": "echo",
+      "args": [
+        "Built API and UI"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      }
+    },
+    {
+      "label": "🧩 Build: API",
+      "type": "shell",
+      "runOptions": {
+        "instanceLimit": 1
+      },
+      "command": "yarn",
+      "args": [
+        "workspace",
+        "api",
+        "build"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [
+        "$tsc",
+        {
+          "owner": "node",
+          "severity": "error",
+          "pattern": {
+            "regexp": "^(FATAL ERROR: .*heap out of memory)$",
+            "message": 1
+          }
+        }
+      ],
+      "group": "build"
+    },
+    {
+      "label": "🎨 Build: UI",
+      "type": "shell",
+      "runOptions": {
+        "instanceLimit": 1
+      },
+      "command": "bash",
+      "args": [
+        "-lc",
+        "NODE_OPTIONS=--max-old-space-size=6144 yarn tsc && NODE_OPTIONS=--max-old-space-size=6144 yarn vite build"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/packages/ui"
+      },
+      "problemMatcher": [
+        "$tsc",
+        {
+          "owner": "node",
+          "severity": "error",
+          "pattern": {
+            "regexp": "^(FATAL ERROR: .*heap out of memory)$",
+            "message": 1
+          }
+        }
+      ],
+      "group": "build"
+    },
+    {
+      "label": "✨ API Types: Generate All",
+      "type": "shell",
+      "runOptions": {
+        "instanceLimit": 1
+      },
+      "dependsOn": [
+        "🧾 Types: Generate UI"
+      ],
+      "dependsOrder": "sequence",
+      "command": "echo",
+      "args": [
+        "Generated API types for UI"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "🧾 Types: Generate UI",
+      "type": "shell",
+      "runOptions": {
+        "instanceLimit": 1
+      },
+      "dependsOn": [
+        "🛠️ Dev: API (watch)"
+      ],
+      "dependsOrder": "sequence",
+      "command": "yarn",
+      "args": [
+        "workspace",
+        "ui",
+        "generate"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "🛠️ DB: Dev DB Setup",
+      "type": "shell",
+      "runOptions": {
+        "instanceLimit": 1
+      },
+      "dependsOn": [
+        "⏳ DevContainer: Wait for Postgres"
+      ],
+      "dependsOrder": "sequence",
+      "command": "yarn",
+      "args": [
+        "ts-node",
+        "-r",
+        "tsconfig-paths/register",
+        "--project",
+        "tsconfig.json",
+        "scripts/dev-db-setup.ts"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/packages/api"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "🗄️ DB: drop",
+      "type": "shell",
+      "runOptions": {
+        "instanceLimit": 1
+      },
+      "dependsOn": [
+        "⏳ DevContainer: Wait for Postgres"
+      ],
+      "dependsOrder": "sequence",
+      "command": "bash",
+      "args": [
+        "-lc",
+        "set -euo pipefail; APP_ENV_FILE=packages/api/.env; if [ -n \"${DATABASE_URL:-}\" ]; then DBURL=\"$DATABASE_URL\"; elif [ -f \"$APP_ENV_FILE\" ]; then DBURL=$(grep -E \"^DATABASE_URL=\" \"$APP_ENV_FILE\" | tail -n1 | cut -d= -f2-); else echo \"DATABASE_URL is required (env or packages/api/.env).\" >&2; exit 1; fi; HOST=$(node -e \"const u=new URL(process.argv[1]); console.log(u.hostname);\" \"$DBURL\"); PORT=$(node -e \"const u=new URL(process.argv[1]); console.log(u.port || \\\"5432\\\");\" \"$DBURL\"); DB=$(node -e \"const u=new URL(process.argv[1]); console.log((u.pathname||\\\"\\\").replace(/^\\\\//,\\\"\\\") || \\\"postgres\\\");\" \"$DBURL\"); USER=$(node -e \"const u=new URL(process.argv[1]); console.log(u.username || \\\"postgres\\\");\" \"$DBURL\"); PASS=$(node -e \"const u=new URL(process.argv[1]); console.log(u.password || \\\"\\\");\" \"$DBURL\"); command -v dropdb >/dev/null 2>&1 || { echo \"dropdb is required in PATH.\" >&2; exit 1; }; command -v createdb >/dev/null 2>&1 || { echo \"createdb is required in PATH.\" >&2; exit 1; }; echo \"Dropping database $DB on $HOST:$PORT...\"; PGPASSWORD=\"$PASS\" dropdb --force -h \"$HOST\" -p \"$PORT\" -U \"$USER\" --if-exists \"$DB\"; echo \"Recreating database $DB...\"; PGPASSWORD=\"$PASS\" createdb -h \"$HOST\" -p \"$PORT\" -U \"$USER\" \"$DB\"; echo \"Database reset complete.\""
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "🗄️ DB: Seed",
+      "type": "shell",
+      "runOptions": {
+        "instanceLimit": 1
+      },
+      "dependsOn": [
+        "⏳ DevContainer: Wait for Postgres"
+      ],
+      "dependsOrder": "sequence",
+      "command": "bash",
+      "args": [
+        "-lc",
+        "printf \"CREATE EXTENSION IF NOT EXISTS \\\"uuid-ossp\\\";\" | yarn prisma db execute --stdin && yarn prisma migrate deploy && yarn ts-node -r tsconfig-paths/register --project tsconfig.json scripts/seed.ts"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/packages/api"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "🗄️ DB: Prisma Migrate Dev",
+      "type": "shell",
+      "runOptions": {
+        "instanceLimit": 1
+      },
+      "command": "bash",
+      "args": [
+        "-lc",
+        "yarn workspace api prisma migrate dev --name \"${input:prismaMigrationName}\""
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "🗄️ DB: Prisma Generate",
+      "type": "shell",
+      "runOptions": {
+        "instanceLimit": 1
+      },
+      "command": "yarn",
+      "args": [
+        "workspace",
+        "api",
+        "prisma:generate"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    }
+  ],
+  "inputs": [
+    {
+      "id": "prismaMigrationName",
+      "type": "promptString",
+      "description": "Prisma migration name",
+      "default": "schema-update"
+    }
+  ]
+}

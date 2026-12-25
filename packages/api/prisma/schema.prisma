@@ -1,0 +1,155 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Asset {
+  inHash                           String    @id(map: "PK_6e6c72468eaa6578356e77433be") @db.VarChar
+  amount                           String    @db.VarChar
+  oracleDoesSummon                 Boolean
+  inSalt                           String    @unique(map: "UQ_fbc381bb8b60a13808258469a17") @db.VarChar
+  inPending                        Boolean
+  inExpiration                     DateTime  @db.Timestamptz(6)
+  inTransactionHash                String?   @db.VarChar
+  inTransactionTime                DateTime? @db.Timestamp(6)
+  outPending                       Boolean
+  outConfirmed                     Boolean
+  outExpiration                    DateTime? @db.Timestamptz(6)
+  outTransactionHash               String?   @db.VarChar
+  outTransactionTime               DateTime? @db.Timestamp(6)
+  outOracleSummonTransactionStatus String?   @db.VarChar
+  account                          String    @db.VarChar
+  modifiedAt                       DateTime  @db.Timestamptz(6)
+  createdAt                        DateTime  @default(now()) @db.Timestamptz(6)
+  inChainId                        Int
+  inCollectionAddress              String    @db.VarChar
+  inTokenId                        Int
+  outChainId                       Int?
+  outCollectionAddress             String?   @db.VarChar
+  outTokenId                       Int?
+  inConfirmed                      Boolean
+  inConfirmationsRequired          Int       @default(1)
+  inFailed                         Boolean
+  outConfirmationsRequired         Int
+  outFailed                        Boolean
+  inConfirmedBlocks                Int?
+  outConfirmedBlocks               Int?
+  outToken                         Token?    @relation("AssetOutToken", fields: [outChainId, outCollectionAddress, outTokenId], references: [chainId, collectionAddress, tokenId], onDelete: NoAction, onUpdate: NoAction, map: "FK_5ca1be18bdfd600611c68d82fdc")
+  inToken                          Token     @relation("AssetInToken", fields: [inChainId, inCollectionAddress, inTokenId], references: [chainId, collectionAddress, tokenId], onDelete: NoAction, onUpdate: NoAction, map: "FK_b347cc4eed14592cd028b347a95")
+
+  @@map("asset_entity")
+}
+
+model Chain {
+  id                           Int          @id(map: "PK_727bd04fbc05cee615f89b07fd1")
+  name                         String       @unique(map: "UQ_03635c9f866b72f828ae5fd964a") @db.VarChar
+  indexerUrl                   String?      @db.VarChar
+  enabled                      Boolean      @default(false)
+  oracleDoesSummon             Boolean      @default(false)
+  multiverseV3Address          String       @db.VarChar
+  multiverseV3WarehouseAddress String       @db.VarChar
+  createdAt                    DateTime     @default(now()) @db.Timestamptz(6)
+  confirmationsRequired        Int
+  iconUrl                      String?      @db.VarChar
+  symbol                       String?      @db.VarChar
+  explorerUrl                  String?      @db.VarChar
+  multicallAddress             String?      @db.VarChar
+  publicRpcUrls                String[]     @default([]) @db.VarChar
+  privateRpcUrl                String?      @unique(map: "UQ_0bf3c3aa50aaaa5bde832ba85dd") @db.VarChar
+  blockTimeSeconds             Int          @default(1)
+  coinGeckoId                  String?      @db.VarChar
+  nativeTokenUsdValue          Decimal?     @db.Decimal(18, 8)
+  currentGasPriceUpdatedAt     DateTime?    @db.Timestamptz(6)
+  nativeTokenUsdValueUpdatedAt DateTime?    @db.Timestamptz(6)
+  currentGasPriceGwei          String?      @db.VarChar
+  collections                  Collection[]
+
+  @@map("chain_entity")
+}
+
+model Collection {
+  chainId       Int
+  address       String    @db.VarChar
+  assetType     AssetType
+  name          String    @db.VarChar
+  createdAt     DateTime  @default(now()) @db.Timestamptz(6)
+  realAddress   String?   @db.VarChar
+  summonAddress String    @db.VarChar
+  chain         Chain     @relation(fields: [chainId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK_b6a1f22888f2ae92ef77820e22b")
+  tokens        Token[]
+
+  @@id([chainId, address], map: "PK_165a893f1707d0f9fb379d13e7e")
+  @@map("collection_entity")
+}
+
+model InLog {
+  uuid      String   @id(map: "PK_514fe6f35a39bc5c3fb6a19f654") @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  inHash    String   @db.VarChar
+  inToken   String   @db.VarChar
+  outToken  String   @db.VarChar
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+
+  @@map("in_log_entity")
+}
+
+model Nonce {
+  account String    @id(map: "PK_bb45add81f5e225c809aad3b348") @db.VarChar
+  nonce   String?   @db.VarChar
+  expiry  DateTime? @db.Timestamptz(6)
+
+  @@map("nonce_entity")
+}
+
+model OutLog {
+  uuid      String   @id(map: "PK_614fdda32477e12ba8cc8e449f1") @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  inHash    String   @db.VarChar
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+
+  @@map("out_log_entity")
+}
+
+model Route {
+  uuid                 String   @id(map: "PK_f55c9e4b351538b8e2b29fdd064") @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  createdAt            DateTime @default(now()) @db.Timestamptz(6)
+  inChainId            Int
+  inCollectionAddress  String   @db.VarChar
+  inTokenId            Int
+  outChainId           Int
+  outCollectionAddress String   @db.VarChar
+  outTokenId           Int
+  inToken              Token    @relation("RouteInToken", fields: [inChainId, inCollectionAddress, inTokenId], references: [chainId, collectionAddress, tokenId], onDelete: NoAction, onUpdate: NoAction, map: "FK_5a8d76f19c568cf7baf575c7ab1")
+  outToken             Token    @relation("RouteOutToken", fields: [outChainId, outCollectionAddress, outTokenId], references: [chainId, collectionAddress, tokenId], onDelete: NoAction, onUpdate: NoAction, map: "FK_e1261344b34d8d41050d32d9f6b")
+
+  @@map("route_entity")
+}
+
+model Token {
+  chainId           Int
+  collectionAddress String     @db.VarChar
+  tokenId           Int
+  decimals          Int
+  symbol            String?    @db.VarChar
+  createdAt         DateTime   @default(now()) @db.Timestamptz(6)
+  assetsOut         Asset[]    @relation("AssetOutToken")
+  assetsIn          Asset[]    @relation("AssetInToken")
+  routesIn          Route[]    @relation("RouteInToken")
+  routesOut         Route[]    @relation("RouteOutToken")
+  collection        Collection @relation(fields: [chainId, collectionAddress], references: [chainId, address], onDelete: NoAction, onUpdate: NoAction, map: "FK_e0dde044e411793cdf3407bde94")
+
+  @@id([chainId, collectionAddress, tokenId], map: "PK_e67bb54e5fd417910f02ce9a79d")
+  @@map("token_entity")
+}
+
+enum AssetType {
+  NONE
+  NATIVE
+  ERC20
+  ERC721
+  ERC1155
+
+  @@map("collection_entity_assettype_enum")
+}

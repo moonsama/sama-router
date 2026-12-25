@@ -1,0 +1,22 @@
+version: "3"
+services:
+  app:
+    image: mcr.microsoft.com/devcontainers/javascript-node:1-22-bookworm
+    command: sleep infinity
+    working_dir: /workspaces/sama-router
+    volumes:
+      - .:/workspaces/sama-router
+    depends_on:
+      - db
+  db:
+    image: postgres:14
+    environment:
+      POSTGRES_DB: msama_router
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5891:5432"
+    volumes:
+      - sama-router-db-data:/var/lib/postgresql/data
+volumes:
+  sama-router-db-data:

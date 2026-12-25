@@ -1,0 +1,8 @@
+{
+  "schemaFile": "http://localhost:3030/api/v1/docs-json",
+  "apiFile": "./src/state/emptyApi.ts",
+  "apiImport": "emptyApi",
+  "outputFile": "./src/state/api.ts",
+  "exportName": "api",
+  "hooks": true
+}

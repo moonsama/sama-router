@@ -1,0 +1,32 @@
+{
+  "name": "sama-router",
+  "dockerComposeFile": "../docker-compose.yaml",
+  "service": "app",
+  "workspaceFolder": "/workspaces/sama-router",
+  "remoteUser": "node",
+  "features": {
+    "ghcr.io/itsmechlark/features/postgresql:1": {}
+  },
+  "containerEnv": {
+    "NODE_OPTIONS": "--max-old-space-size=2048"
+  },
+  "forwardPorts": [3200, 3230],
+  "portsAttributes": {
+    "3200": {
+      "label": "Router UI",
+      "onAutoForward": "openBrowser"
+    },
+    "3230": {
+      "label": "Router API",
+      "onAutoForward": "silent"
+    }
+  },
+  "postCreateCommand": "yarn install --immutable",
+  "waitFor": "postCreateCommand",
+  "shutdownAction": "none", //keep docker open after closing vscode window
+  "customizations": {
+    "vscode": {
+      "extensions": ["dbaeumer.vscode-eslint", "esbenp.prettier-vscode", "Prisma.prisma", "ms-azuretools.vscode-docker"]
+    }
+  }
+}

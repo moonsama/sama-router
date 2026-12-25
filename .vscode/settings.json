@@ -1,0 +1,73 @@
+{
+  // Automatically format files when saved
+  "editor.formatOnSave": true,
+  "editor.codeActionsOnSave": {
+    "source.organizeImports": "explicit"
+  },
+  // Control how import paths are resolved for JavaScript and TypeScript files (relative imports)
+  "javascript.preferences.importModuleSpecifier": "relative",
+  "typescript.preferences.importModuleSpecifier": "relative",
+  // Use VSCode's built-in TypeScript formatter for all TypeScript files (.ts, .tsx)
+  "editor.defaultFormatter": "vscode.typescript-language-features",
+  // Points to the TypeScript SDK installed in the node_modules folder of the project
+  "typescript.tsdk": "node_modules/typescript/lib",
+  // Formatter for TypeScript files (.ts, .tsx, .jsx)
+  "[typescript][react][typescriptreact]": {
+    "editor.defaultFormatter": "vscode.typescript-language-features"
+  },
+  // Exclude unnecessary files from the VSCode file explorer (e.g., node_modules, build directories)
+  "files.exclude": {
+    "**/.git": true,
+    "**/.DS_Store": true,
+    "**/node_modules": true,
+    "**/.turbo": true,
+    "**/dist": true,
+    "**/build": true
+  },
+  // Use Prisma's custom formatter for .prisma files
+  "[prisma]": {
+    "editor.defaultFormatter": "Prisma.prisma"
+  },
+  // Use VSCode's built-in HTML formatter for .html files
+  "[html]": {
+    "editor.defaultFormatter": "vscode.html-language-features"
+  },
+  // Use VSCode's built-in GraphQL formatter for .graphql files
+  "[graphql]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode" // Use Prettier for GraphQL files
+  },
+  // Enable JavaScript formatting
+  "javascript.format.enable": true,
+  // Enable TypeScript formatting
+  "typescript.format.enable": true,
+  // Prettier should only run if a Prettier config file is present in the project, using only for graphql right now
+  "prettier.requireConfig": true,
+  // JSON Formatting: Use VSCode's built-in JSON formatter for .json files
+  "[json]": {
+    "editor.defaultFormatter": "vscode.json-language-features"
+  },
+  // Ensure JSON files are formatted when triggered
+  "json.format.enable": true,
+  "eslint.enable": false, // Enable ESLint in VSCode
+  "eslint.validate": [
+    "javascript",
+    "javascriptreact",
+    "typescript",
+    "typescriptreact",
+    "vue" // Optional: for Vue.js projects
+  ],
+  "eslint.run": "onType", // Run ESLint as you type (can also use "onSave")
+  "eslint.codeAction.showDocumentation": {
+    "enable": true // Show ESLint rule documentation on hover
+  },
+  "[typescriptreact]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "emmet.excludeLanguages": [
+    "javascript",
+    "javascriptreact",
+    "typescript",
+    "typescriptreact"
+  ],
+  "js/ts.tsdk.path": "node_modules/typescript/lib"
+}

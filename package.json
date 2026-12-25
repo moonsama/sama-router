@@ -1,0 +1,14 @@
+{
+  "name": "sama-router",
+  "version": "1.0.1",
+  "author": "moonsama",
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
+  "packageManager": "yarn@4.12.0",
+  "resolutions": {
+    "@wagmi/connectors": "8.0.0"
+  }
+}
